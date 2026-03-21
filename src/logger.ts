@@ -29,19 +29,22 @@ export interface Logger {
   child(ctx: LogContext): Logger;
 }
 
-const LEVEL_PRIORITY: Record<LogLevel, number> = {
+const LEVEL_PRIORITY: Record<string, number> = {
   debug: 0,
   info: 1,
   warn: 2,
   error: 3,
+  off: 99,
 };
 
 const currentLevel = (): LogLevel => {
-  const env = process.env.LOG_LEVEL ?? "info";
+  const env = process.env.LOG_LEVEL ?? "";
   if (env === "debug" || env === "info" || env === "warn" || env === "error") {
     return env;
   }
-  return "info";
+  // Silent by default — only log when LOG_LEVEL is explicitly set.
+  // This prevents JSON log lines from cluttering OpenCode's TUI on stderr.
+  return "off" as LogLevel;
 };
 
 /** Output a structured log line to stderr. */
