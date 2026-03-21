@@ -58,6 +58,17 @@ export interface PendingExec {
   decodedArgs: string;
 }
 
+/**
+ * Strip XML-style thinking tags that some models wrap around reasoning content.
+ * e.g. <think_intent>, <thinking>, <reasoning>, <thought>, <think>
+ * Handles opening, closing, and self-closing variants with attributes.
+ */
+const THINKING_TAG_RE = /<\/?\s*(?:think(?:ing)?(?:_\w+)?|reasoning|thought)[^>]*\s*>/gi;
+
+function stripThinkingTags(text: string): string {
+  return text.replace(THINKING_TAG_RE, "");
+}
+
 /** Decode a Cursor MCP arg value (protobuf Value bytes) to a JS value. */
 export function decodeMcpArgValue(value: Uint8Array): unknown {
   try {
@@ -131,7 +142,7 @@ export function handleInteractionUpdate(
     const delta = update.message.value.text || "";
     if (delta) onText(delta, false);
   } else if (updateCase === "thinkingDelta") {
-    const delta = update.message.value.text || "";
+    const delta = stripThinkingTags(update.message.value.text || "");
     if (delta) onText(delta, true);
   }
   // toolCallStarted, partialToolCall, toolCallDelta, toolCallCompleted
