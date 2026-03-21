@@ -157,13 +157,13 @@ if [[ "$SKIP_BUILD" == "0" ]]; then
   run_step "build" "${RUNTIME} run build"
 
   # Verify dist output
-  if [[ ! -f "dist/index.js" ]]; then
-    die "Build produced no dist/index.js"
+  if [[ ! -f "dist/cursor-plugin.js" ]]; then
+    die "Build produced no dist/cursor-plugin.js"
   fi
   if [[ ! -f "dist/h2-bridge.mjs" ]]; then
     die "Build produced no dist/h2-bridge.mjs"
   fi
-  success "dist/index.js  ($(wc -c < dist/index.js | tr -d ' ') bytes)"
+  success "dist/cursor-plugin.js  ($(wc -c < dist/cursor-plugin.js | tr -d ' ') bytes)"
   success "dist/h2-bridge.mjs  ($(wc -c < dist/h2-bridge.mjs | tr -d ' ') bytes)"
 else
   info "Skipping build (--skip-build)"

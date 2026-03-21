@@ -4,14 +4,14 @@
   "description": "OpenCode plugin that connects Cursor's API to OpenCode via OAuth, model discovery, and a local OpenAI-compatible proxy.",
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/cursor-plugin.js",
+  "module": "./dist/cursor-plugin.js",
+  "types": "./dist/cursor-plugin.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
+      "types": "./dist/cursor-plugin.d.ts",
+      "import": "./dist/cursor-plugin.js",
+      "default": "./dist/cursor-plugin.js"
     }
   },
   "files": [

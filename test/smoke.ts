@@ -1,6 +1,6 @@
 import { startProxy, stopProxy, getProxyPort } from "../src/proxy-server.js";
 import { generateCursorAuthParams, getTokenExpiry } from "../src/auth.js";
-import { CursorAuthPlugin } from "../src/index.js";
+import { CursorAuthPlugin } from "../src/cursor-plugin.js";
 
 async function testProxyStartStop() {
   console.log("[test] Starting proxy...");
