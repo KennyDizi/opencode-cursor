@@ -1,4 +1,4 @@
-import { startProxy, stopProxy, getProxyPort } from "../src/proxy";
+import { startProxy, stopProxy, getProxyPort } from "../src/proxy-server";
 import { generateCursorAuthParams, getTokenExpiry } from "../src/auth";
 import { CursorAuthPlugin } from "../src/index";
 
@@ -33,8 +33,12 @@ async function testProxyStartStop() {
     throw new Error(`Expected 400 for missing user message, got ${badRes.status}`);
   }
   const badBody = await badRes.json();
-  if (!badBody.error?.message?.includes("No user message")) {
-    throw new Error(`Expected 'No user message' error, got: ${badBody.error?.message}`);
+  // Zod validation error or custom "No user message" are both acceptable
+  const errorMsg = badBody.error?.message ?? "";
+  const isValidError =
+    errorMsg.includes("No user message") || errorMsg.includes("at least one message");
+  if (!isValidError) {
+    throw new Error(`Expected validation error for empty messages, got: ${errorMsg}`);
   }
   console.log("[test] Missing user message validation OK");
 
@@ -90,7 +94,9 @@ async function testTokenExpiry() {
   const expectedMax = futureExp * 1000 - 5 * 60 * 1000 + 1000;
 
   if (expiry < expectedMin || expiry > expectedMax) {
-    throw new Error(`Token expiry ${expiry} out of expected range [${expectedMin}, ${expectedMax}]`);
+    throw new Error(
+      `Token expiry ${expiry} out of expected range [${expectedMin}, ${expectedMax}]`
+    );
   }
 
   // Test fallback for invalid token — should be ~1 hour from now
@@ -136,7 +142,6 @@ async function testPluginShape() {
   console.log("[test] Plugin shape OK");
 }
 
-
 async function testArrayContentParsing() {
   console.log("[test] Testing array content (plan-mode) parsing...");
   const port = await startProxy(async () => "test-token");
@@ -173,9 +178,7 @@ async function testArrayContentParsing() {
   if (res.status === 400) {
     const body = await res.json();
     if (body.error?.message?.includes("No user message")) {
-      throw new Error(
-        "Array content not normalized — plan mode messages lost",
-      );
+      throw new Error("Array content not normalized — plan mode messages lost");
     }
   }
 
