@@ -86,6 +86,26 @@ bun run build
 bun test/smoke.ts
 ```
 
+### Local release build
+
+Run the full pipeline (typecheck, lint, format, tests, production build):
+
+```sh
+./install-Oh-my-OpenCursor.sh --ci
+```
+
+This produces `dist/cursor-plugin.js` ready for OpenCode. Point your plugin
+config at the build output:
+
+```jsonc
+"plugin": [
+  "file:///absolute/path/to/opencode-cursor-oauth/dist/cursor-plugin.js"
+]
+```
+
+Add `LOG_LEVEL=info` when debugging proxy traffic; by default the plugin is
+silent on stderr to keep OpenCode's TUI clean.
+
 ## Requirements
 
 - [OpenCode](https://opencode.ai)
