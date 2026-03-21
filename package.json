@@ -19,7 +19,15 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-runtime.mjs",
-    "test": "bun test/smoke.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test/smoke.ts && bun test test/unit/ && bun test test/integration/",
+    "test:smoke": "bun test/smoke.ts",
+    "test:unit": "bun test/test/unit/",
+    "test:integration": "bun test --timeout=60000 test/integration/",
+    "format": "bunx biome format --write .",
+    "format:check": "bunx biome format .",
+    "lint": "bunx biome lint .",
+    "check": "bun run typecheck && bun run format:check && bun run lint",
     "prepublishOnly": "npm run build"
   },
   "repository": {
@@ -44,10 +52,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@opencode-ai/plugin": "^1.2.27",
-    "@bufbuild/protobuf": "^2.11.0"
+    "@bufbuild/protobuf": "^2.11.0",
+    "@opencode-ai/plugin": "^1.2.27"
   },
   "devDependencies": {
+    "@tsconfig/node24": "^24.0.4",
     "@types/bun": "^1.3.11",
     "typescript": "^5.9.3"
   }
