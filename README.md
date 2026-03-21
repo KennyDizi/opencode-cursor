@@ -94,6 +94,16 @@ Run the full pipeline (typecheck, lint, format, tests, production build):
 ./install-Oh-my-OpenCursor.sh --ci
 ```
 
+To use the Rslib-based build instead of tsc:
+
+```sh
+./install-Oh-my-OpenCursor.sh --rslib --ci
+```
+
+This produces a bundled `dist/cursor-plugin.js` with all internal modules
+combined into a single file. The tsc-based build (default) produces
+per-file output. Both are functionally equivalent for consumers.
+
 This produces `dist/cursor-plugin.js` ready for OpenCode. Point your plugin
 config at the build output:
 

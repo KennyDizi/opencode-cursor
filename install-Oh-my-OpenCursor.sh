@@ -13,6 +13,8 @@
 #   --skip-build       Skip the production build step
 #   --ci               Non-interactive CI mode (no emojis, exit on first failure)
 #   --steps <list>     Run only the specified comma-separated steps
+#   --rslib            Use Rslib instead of tsc for the build step
+#   --steps <list>     Run only the specified comma-separated steps
 #                        (install, typecheck, lint, format, unit, integration,
 #                         smoke, build)
 #   -h, --help         Show this help message
@@ -38,6 +40,7 @@ SKIP_TESTS=0
 SKIP_BUILD=0
 STEPS=""
 HELP=0
+RSLIB=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -46,6 +49,7 @@ while [[ $# -gt 0 ]]; do
     --skip-build)     SKIP_BUILD=1;  shift ;;
     --ci)             CI_MODE=1;     shift ;;
     --steps)          STEPS="$2";    shift 2 ;;
+    --rslib)          RSLIB=1;      shift ;;
     -h|--help)       HELP=1;       shift ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
@@ -154,7 +158,11 @@ fi
 
 # --- Production build --------------------------------------------------------
 if [[ "$SKIP_BUILD" == "0" ]]; then
-  run_step "build" "${RUNTIME} run build"
+  if [[ "$RSLIB" == "1" ]]; then
+    run_step "build" "${RUNTIME} run build:rslib"
+  else
+    run_step "build" "${RUNTIME} run build"
+  fi
 
   # Verify dist output
   if [[ ! -f "dist/cursor-plugin.js" ]]; then
@@ -174,8 +182,11 @@ if has_command git && [[ "$CI_MODE" == "1" ]]; then
   section "CI Checks"
 
   # Check for TypeScript incremental build info
-  if [[ -f "dist/.tsbuildinfo" ]]; then
+  # Check for TypeScript incremental build info (tsc only)
+  if [[ "$RSLIB" == "0" && -f "dist/.tsbuildinfo" ]]; then
     success "incremental build cache present"
+  elif [[ "$RSLIB" == "1" ]]; then
+    info "rslib build — .tsbuildinfo not expected"
   fi
 
   # Verify no unexpected files in dist

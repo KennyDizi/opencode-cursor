@@ -19,6 +19,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-runtime.mjs",
+    "build:rslib": "rslib build",
+    "build:preload": "rslib build --config rslib.config.preload.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test/smoke.ts && bun test test/unit/ && bun test test/integration/",
     "test:smoke": "bun test/smoke.ts",
@@ -56,6 +58,9 @@
     "@opencode-ai/plugin": "^1.2.27"
   },
   "devDependencies": {
+    "@rsbuild/core": "^1.7.3",
+    "@rslib/core": "^0.20.0",
+    "@rspack/core": "^1.7.9",
     "@tsconfig/node24": "^24.0.4",
     "@types/bun": "^1.3.11",
     "typescript": "^5.9.3"
