@@ -3,7 +3,7 @@ import {
   ChatCompletionRequestSchema,
   safeParseChatCompletionRequest,
   OAuthCallbackSchema,
-} from "../../src/schemas";
+} from "../../src/schemas.js";
 
 describe("ChatCompletionRequestSchema", () => {
   test("parses a valid minimal request", () => {

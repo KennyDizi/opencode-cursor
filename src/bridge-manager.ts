@@ -4,13 +4,15 @@
  * Spawns the Node H2 bridge subprocess, manages active bridges keyed by
  * conversation, and provides the startBridge helper.
  */
-import { resolve as pathResolve } from "node:path";
-import { CURSOR_API_URL } from "./constants";
-import { frameConnectMessage, makeHeartbeatBytes } from "./streaming";
-import type { PendingExec } from "./tool-executor";
-import type { McpToolDefinition } from "./proto";
+import { dirname, resolve as pathResolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CURSOR_API_URL } from "./constants.js";
+import { frameConnectMessage, makeHeartbeatBytes } from "./streaming.js";
+import type { PendingExec } from "./tool-executor.js";
+import type { McpToolDefinition } from "./proto/index.js";
 
-const BRIDGE_PATH = pathResolve(import.meta.dir, "h2-bridge.mjs");
+const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
+const BRIDGE_PATH = pathResolve(MODULE_DIR, "h2-bridge.mjs");
 
 /** A bridge kept alive across requests for tool result continuation. */
 export interface ActiveBridge {
@@ -22,7 +24,7 @@ export interface ActiveBridge {
 }
 
 // Re-export so proxy.ts can use PendingExec without another import
-export type { PendingExec } from "./tool-executor";
+export type { PendingExec } from "./tool-executor.js";
 
 /**
  * Registry for active bridges, keyed by conversation session.

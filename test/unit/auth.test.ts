@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getTokenExpiry, InMemoryAuthStore, type CursorCredentials } from "../../src/auth";
+import { getTokenExpiry, InMemoryAuthStore, type CursorCredentials } from "../../src/auth.js";
 
 describe("getTokenExpiry", () => {
   test("parses a valid JWT with exp claim", () => {

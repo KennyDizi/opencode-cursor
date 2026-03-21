@@ -4,8 +4,8 @@ import {
   parseMessages,
   buildMcpToolDefinitions,
   buildCursorRequest,
-} from "../../src/request-transformer";
-import type { OpenAIToolDef } from "../../src/schemas";
+} from "../../src/request-transformer.js";
+import type { OpenAIToolDef } from "../../src/schemas.js";
 
 describe("textContent", () => {
   test("returns empty string for null", () => {

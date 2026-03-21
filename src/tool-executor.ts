@@ -42,12 +42,12 @@ import {
   type ExecServerMessage,
   type KvServerMessage,
   type McpToolDefinition,
-} from "./proto";
-import { logger } from "./logger";
-import { frameConnectMessage } from "./streaming";
+} from "./proto/index.js";
+import { logger } from "./logger.js";
+import { frameConnectMessage } from "./streaming.js";
 
 // Re-export for consumers that need the full stream state shape
-export type { StreamState } from "./streaming";
+export type { StreamState } from "./streaming.js";
 
 export interface PendingExec {
   execId: string;

@@ -1,15 +1,15 @@
-import { bridgeRegistry } from "./bridge-manager";
-import { handleChatCompletion } from "./proxy";
+import { bridgeRegistry } from "./bridge-manager.js";
+import { handleChatCompletion } from "./proxy.js";
 import {
   parseChatCompletionRequest,
   type ChatCompletionRequest,
   type OpenAIMessage,
   type OpenAIToolDef,
-} from "./schemas";
+} from "./schemas.js";
 import { ZodError } from "zod";
-import { proxyRateLimiter } from "./rate-limit";
-import { logger } from "./logger";
-import { metrics } from "./metrics";
+import { proxyRateLimiter } from "./rate-limit.js";
+import { logger } from "./logger.js";
+import { metrics } from "./metrics.js";
 
 let proxyServer: ReturnType<typeof Bun.serve> | undefined;
 let proxyPort: number | undefined;

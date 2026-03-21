@@ -6,7 +6,7 @@
  * that is machine-parseable and can be easily enriched with context.
  *
  * Usage:
- *   import { logger } from "./logger";
+ *   import { logger } from "./logger.js";
  *   logger.info({ requestId }, "Request received");
  *   logger.error({ err }, "Failed to process request");
  *

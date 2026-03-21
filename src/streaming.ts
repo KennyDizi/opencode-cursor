@@ -1,6 +1,6 @@
 import { create, toBinary } from "@bufbuild/protobuf";
-import { AgentClientMessageSchema, ClientHeartbeatSchema } from "./proto";
-import { CONNECT_END_STREAM_FLAG } from "./constants";
+import { AgentClientMessageSchema, ClientHeartbeatSchema } from "./proto/index.js";
+import { CONNECT_END_STREAM_FLAG } from "./constants.js";
 
 export { CONNECT_END_STREAM_FLAG };
 

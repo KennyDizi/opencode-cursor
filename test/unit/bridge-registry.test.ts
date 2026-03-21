@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BridgeRegistry, type ActiveBridge } from "../../src/bridge-manager";
+import { BridgeRegistry, type ActiveBridge } from "../../src/bridge-manager.js";
 
 function createMockBridge(): ActiveBridge {
   return {

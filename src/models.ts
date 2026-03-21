@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import { z } from "zod";
-import { GetUsableModelsRequestSchema, GetUsableModelsResponseSchema } from "./proto";
+import { GetUsableModelsRequestSchema, GetUsableModelsResponseSchema } from "./proto/index.js";
 import {
   CURSOR_API_URL,
   CURSOR_CLIENT_VERSION,
@@ -17,7 +17,7 @@ import {
   DEFAULT_CONTEXT_WINDOW,
   DEFAULT_MAX_TOKENS,
   MODEL_FETCH_TIMEOUT_MS,
-} from "./constants";
+} from "./constants.js";
 
 const CursorModelDetailsSchema = z.object({
   modelId: z.string(),

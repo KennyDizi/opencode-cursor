@@ -1,1 +1,1 @@
-export * from "./agent_pb";
+export * from "./agent_pb.js";

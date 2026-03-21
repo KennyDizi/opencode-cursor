@@ -1,8 +1,8 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
-import { startProxy, stopProxy, getProxyPort } from "../../src/proxy-server";
-import { InMemoryAuthStore } from "../../src/auth";
-import { generateCursorAuthParams, getTokenExpiry } from "../../src/auth";
-import type { ChatCompletionRequest } from "../../src/schemas";
+import { startProxy, stopProxy, getProxyPort } from "../../src/proxy-server.js";
+import { InMemoryAuthStore } from "../../src/auth.js";
+import { generateCursorAuthParams, getTokenExpiry } from "../../src/auth.js";
+import type { ChatCompletionRequest } from "../../src/schemas.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

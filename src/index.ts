@@ -11,9 +11,9 @@ import {
   getTokenExpiry,
   pollCursorAuth,
   refreshCursorToken,
-} from "./auth";
-import { getCursorModels } from "./models";
-import { startProxy } from "./proxy-server";
+} from "./auth.js";
+import { getCursorModels } from "./models.js";
+import { startProxy } from "./proxy-server.js";
 
 const CURSOR_PROVIDER_ID = "cursor";
 
@@ -52,6 +52,9 @@ export const CursorAuthPlugin: Plugin = async (input: PluginInput): Promise<Hook
 
           return currentAuth.access;
         });
+        if (!port || typeof port !== "number" || port < 1) {
+          throw new Error(`startProxy returned invalid port: ${port}`);
+        }
 
         if (provider) {
           if (!provider.models) (provider as any).models = {};

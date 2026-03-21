@@ -15,8 +15,13 @@ import {
   type McpToolDefinition,
   UserMessageActionSchema,
   UserMessageSchema,
-} from "./proto";
-import type { ChatCompletionRequest, ContentPart, OpenAIMessage, OpenAIToolDef } from "./schemas";
+} from "./proto/index.js";
+import type {
+  ChatCompletionRequest,
+  ContentPart,
+  OpenAIMessage,
+  OpenAIToolDef,
+} from "./schemas.js";
 
 export interface ToolResultInfo {
   toolCallId: string;

@@ -24,13 +24,18 @@ import {
   McpTextContentSchema,
   McpToolResultContentItemSchema,
   type McpToolDefinition,
-} from "./proto";
+} from "./proto/index.js";
 import { createHash } from "node:crypto";
 
-import { BRIDGE_RESPONSE_TIMEOUT_MS, CONNECT_END_STREAM_FLAG, SSE_HEADERS } from "./constants";
-import { frameConnectMessage, type StreamState } from "./streaming";
-import { type spawnBridge, startBridge, bridgeRegistry, type ActiveBridge } from "./bridge-manager";
-import { processServerMessage, type PendingExec } from "./tool-executor";
+import { BRIDGE_RESPONSE_TIMEOUT_MS, CONNECT_END_STREAM_FLAG, SSE_HEADERS } from "./constants.js";
+import { frameConnectMessage, type StreamState } from "./streaming.js";
+import {
+  type spawnBridge,
+  startBridge,
+  bridgeRegistry,
+  type ActiveBridge,
+} from "./bridge-manager.js";
+import { processServerMessage, type PendingExec } from "./tool-executor.js";
 import {
   textContent,
   parseMessages,
@@ -38,7 +43,7 @@ import {
   buildCursorRequest,
   type ToolResultInfo,
   type CursorRequestPayload,
-} from "./request-transformer";
+} from "./request-transformer.js";
 interface OpenAIToolCall {
   id: string;
   type: "function";
