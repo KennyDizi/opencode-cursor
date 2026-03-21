@@ -13,7 +13,7 @@ import {
   refreshCursorToken,
 } from "./auth";
 import { getCursorModels } from "./models";
-import { startProxy } from "./proxy";
+import { startProxy } from "./proxy-server";
 
 const CURSOR_PROVIDER_ID = "cursor";
 
@@ -21,9 +21,7 @@ const CURSOR_PROVIDER_ID = "cursor";
  * OpenCode plugin that provides Cursor authentication and model access.
  * Register in opencode.json: { "plugin": ["opencode-cursor-oauth"] }
  */
-export const CursorAuthPlugin: Plugin = async (
-  input: PluginInput,
-): Promise<Hooks> => {
+export const CursorAuthPlugin: Plugin = async (input: PluginInput): Promise<Hooks> => {
   return {
     auth: {
       provider: CURSOR_PROVIDER_ID,
@@ -125,24 +123,17 @@ export const CursorAuthPlugin: Plugin = async (
         return {
           baseURL: `http://localhost:${port}/v1`,
           apiKey: "cursor-proxy",
-          async fetch(
-            requestInput: RequestInfo | URL,
-            init?: RequestInit,
-          ) {
+          async fetch(requestInput: RequestInfo | URL, init?: RequestInit) {
             if (init?.headers) {
               if (init.headers instanceof Headers) {
                 init.headers.delete("authorization");
               } else if (Array.isArray(init.headers)) {
                 init.headers = init.headers.filter(
-                  ([key]) => key.toLowerCase() !== "authorization",
+                  ([key]) => key.toLowerCase() !== "authorization"
                 );
               } else {
-                delete (init.headers as Record<string, string>)[
-                  "authorization"
-                ];
-                delete (init.headers as Record<string, string>)[
-                  "Authorization"
-                ];
+                delete (init.headers as Record<string, string>).authorization;
+                delete (init.headers as Record<string, string>).Authorization;
               }
             }
 
@@ -156,19 +147,14 @@ export const CursorAuthPlugin: Plugin = async (
           type: "oauth",
           label: "Login with Cursor",
           async authorize() {
-            const { verifier, uuid, loginUrl } =
-              await generateCursorAuthParams();
+            const { verifier, uuid, loginUrl } = await generateCursorAuthParams();
 
             return {
               url: loginUrl,
-              instructions:
-                "Complete login in your browser. This window will close automatically.",
+              instructions: "Complete login in your browser. This window will close automatically.",
               method: "auto" as const,
               async callback() {
-                const { accessToken, refreshToken } = await pollCursorAuth(
-                  uuid,
-                  verifier,
-                );
+                const { accessToken, refreshToken } = await pollCursorAuth(uuid, verifier);
 
                 return {
                   type: "success" as const,

@@ -1,12 +1,15 @@
+/**
+ * Auth service: OAuth PKCE flow + token refresh.
+ * Token persistence is delegated to an AuthStore implementation.
+ */
 import { generatePKCE } from "./pkce";
 
 const CURSOR_LOGIN_URL = "https://cursor.com/loginDeepControl";
 const CURSOR_POLL_URL = "https://api2.cursor.sh/auth/poll";
-const CURSOR_REFRESH_URL =
-  "https://api2.cursor.sh/auth/exchange_user_api_key";
+const CURSOR_REFRESH_URL = "https://api2.cursor.sh/auth/exchange_user_api_key";
 
 const POLL_MAX_ATTEMPTS = 150;
-const POLL_BASE_DELAY = 1000;
+const POLL_BASE_DELAY = 1_000;
 const POLL_MAX_DELAY = 10_000;
 const POLL_BACKOFF_MULTIPLIER = 1.2;
 
@@ -21,6 +24,15 @@ export interface CursorCredentials {
   access: string;
   refresh: string;
   expires: number;
+}
+
+/**
+ * Abstract token storage — implement for in-memory (tests) or filesystem (prod).
+ */
+export interface AuthStore {
+  get(): Promise<CursorCredentials | null>;
+  set(creds: CursorCredentials): Promise<void>;
+  clear(): Promise<void>;
 }
 
 export async function generateCursorAuthParams(): Promise<CursorAuthParams> {
@@ -40,7 +52,7 @@ export async function generateCursorAuthParams(): Promise<CursorAuthParams> {
 
 export async function pollCursorAuth(
   uuid: string,
-  verifier: string,
+  verifier: string
 ): Promise<{ accessToken: string; refreshToken: string }> {
   let delay = POLL_BASE_DELAY;
   let consecutiveErrors = 0;
@@ -49,9 +61,7 @@ export async function pollCursorAuth(
     await Bun.sleep(delay);
 
     try {
-      const response = await fetch(
-        `${CURSOR_POLL_URL}?uuid=${uuid}&verifier=${verifier}`,
-      );
+      const response = await fetch(`${CURSOR_POLL_URL}?uuid=${uuid}&verifier=${verifier}`);
 
       if (response.status === 404) {
         consecutiveErrors = 0;
@@ -74,9 +84,7 @@ export async function pollCursorAuth(
     } catch {
       consecutiveErrors++;
       if (consecutiveErrors >= 3) {
-        throw new Error(
-          "Too many consecutive errors during Cursor auth polling",
-        );
+        throw new Error("Too many consecutive errors during Cursor auth polling");
       }
     }
   }
@@ -84,9 +92,7 @@ export async function pollCursorAuth(
   throw new Error("Cursor authentication polling timeout");
 }
 
-export async function refreshCursorToken(
-  refreshToken: string,
-): Promise<CursorCredentials> {
+export async function refreshCursorToken(refreshToken: string): Promise<CursorCredentials> {
   const response = await fetch(CURSOR_REFRESH_URL, {
     method: "POST",
     headers: {
@@ -123,17 +129,29 @@ export function getTokenExpiry(token: string): number {
     if (parts.length !== 3 || !parts[1]) {
       return Date.now() + 3600 * 1000;
     }
-    const decoded = JSON.parse(
-      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
-    );
-    if (
-      decoded &&
-      typeof decoded === "object" &&
-      typeof decoded.exp === "number"
-    ) {
+    const decoded = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (decoded && typeof decoded === "object" && typeof decoded.exp === "number") {
       return decoded.exp * 1000 - 5 * 60 * 1000;
     }
-  } catch {
-  }
+  } catch {}
   return Date.now() + 3600 * 1000;
+}
+
+/**
+ * Auth store backed by an in-memory Map — useful for testing.
+ */
+export class InMemoryAuthStore implements AuthStore {
+  private creds: CursorCredentials | null = null;
+
+  async get(): Promise<CursorCredentials | null> {
+    return this.creds;
+  }
+
+  async set(creds: CursorCredentials): Promise<void> {
+    this.creds = creds;
+  }
+
+  async clear(): Promise<void> {
+    this.creds = null;
+  }
 }

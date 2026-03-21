@@ -10,16 +10,18 @@
  *   [4 bytes big-endian length][payload]
  *
  * First message on stdin is JSON config:
- *   { "accessToken": "...", "url": "...", "path": "..." }
+ *   { "accessToken": "...", "url": "...", "path": "...", "clientVersion": "...", "connectTimeoutMs": ..., "idleTimeoutMs": ... }
  *
+ * All values have defaults, so partial config is fine.
  * After config, subsequent stdin messages are raw bytes to write to the H2 stream.
  * H2 response data is written to stdout using the same length-prefixed framing.
  */
 import http2 from "node:http2";
 import crypto from "node:crypto";
-
-const CURSOR_CLIENT_VERSION = "cli-2026.01.09-231024f";
-
+// Default values — overridden by config message from proxy.ts.
+const DEFAULT_CLIENT_VERSION = "cli-2026.02.13-41ac335";
+const DEFAULT_CONNECT_TIMEOUT_MS = 30_000;
+const DEFAULT_IDLE_TIMEOUT_MS = 120_000;
 /** Write one length-prefixed message to stdout. */
 function writeMessage(data) {
   const lenBuf = Buffer.alloc(4);
@@ -53,7 +55,9 @@ process.stdin.on("end", () => {
 });
 
 function waitForData() {
-  return new Promise((resolve) => { stdinResolve = resolve; });
+  return new Promise((resolve) => {
+    stdinResolve = resolve;
+  });
 }
 
 async function readExact(n) {
@@ -80,17 +84,22 @@ const configBuf = await readMessage();
 if (!configBuf) process.exit(1);
 
 const config = JSON.parse(configBuf.toString("utf8"));
-const { accessToken, url, path: rpcPath } = config;
+const { accessToken, url, path: rpcPath, clientVersion, connectTimeoutMs, idleTimeoutMs } = config;
 
-const client = http2.connect(url || "https://api2.cursor.sh");
+const cursorUrl = url || "https://api2.cursor.sh";
+const cursorVersion = clientVersion || DEFAULT_CLIENT_VERSION;
+const connectTimeout = connectTimeoutMs || DEFAULT_CONNECT_TIMEOUT_MS;
+const idleTimeout = idleTimeoutMs || DEFAULT_IDLE_TIMEOUT_MS;
+
+const client = http2.connect(cursorUrl);
 
 // Guard against initial connection failure. Reset on any h2 activity
 // so long-running agent conversations (with tool call round-trips) survive.
-let timeout = setTimeout(killBridge, 30_000);
+let timeout = setTimeout(killBridge, connectTimeout);
 
 function resetTimeout() {
   clearTimeout(timeout);
-  timeout = setTimeout(killBridge, 120_000);
+  timeout = setTimeout(killBridge, idleTimeout);
 }
 
 function killBridge() {
@@ -112,7 +121,7 @@ const h2Stream = client.request({
   te: "trailers",
   authorization: `Bearer ${accessToken}`,
   "x-ghost-mode": "true",
-  "x-cursor-client-version": CURSOR_CLIENT_VERSION,
+  "x-cursor-client-version": cursorVersion,
   "x-cursor-client-type": "cli",
   "x-request-id": crypto.randomUUID(),
 });
